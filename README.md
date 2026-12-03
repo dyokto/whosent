@@ -177,53 +177,11 @@ How authority narrows
 
 ## Inputs
 
-| Flag | For | What it supplies |
-| :--- | :--- | :--- |
-| `--jwks ISSUER=PATH` or `ISSUER=https://URL` | JWT | an issuer's key document; repeatable |
-| `--trust FILE` | JWT | a file mapping issuers, and actors that sign actor proofs, to key documents (below) |
-| `--root-key KEY` | Biscuit, Macaroon | Biscuit: a root public key (`ed25519/...`, `secp256r1/...`, or a file). Macaroon: the root key (hex, `text:SECRET`, or a file) |
-| `--audience AUD` | JWT | the party the chain is presented to |
-| `--fact FACT`, `--authorizer FILE` | Biscuit, Macaroon | authorizer facts and policies; for a macaroon, a satisfied predicate |
-| `--revoked-jtis FILE` | Biscuit, UCAN | revoked ids, one per line: block revocation ids or delegation CIDs |
-| `--at TIME` | all | evaluate at another time: RFC 3339, unix seconds, or `+25m` / `-1h` |
-| `--skew DURATION` | all | clock skew tolerance, at most 5m (default 30s) |
-| `--reverse` | JWT | the tokens were handed over newest first |
-
-The trust file:
-
-```json
-{"issuers": {
-  "https://idp.example.com": {"jwks_file": "jwks/idp.json"},
-  "https://login.example.org": {"jwks_url": "https://login.example.org/.well-known/jwks.json"}
-},
- "actors": [
-  {"iss": "https://idp.example.com", "sub": "planner-agent", "jwks_file": "jwks/planner.json"}
-]}
-```
-
-`actors` is optional. An actor is named by the pair (`act.iss`, `act.sub`), and its keys are the ones it signs actor proofs or Actor Chain step proofs with; they must come from somewhere other than the issuer, or the proofs cannot expose an issuer that invents an actor.
+`--jwks`, `--trust`, `--root-key`, `--audience`, `--fact`, `--authorizer`, `--revoked-jtis`, `--at`, `--skew` and `--reverse` supply what the rules check against. [docs/inputs.md](docs/inputs.md) has every flag, which formats use it, and the trust file format.
 
 ## Keybindings
 
-| Key | Action |
-| :---: | :--- |
-| `←/h` `→/l` | select a link (an arrow on the rail) |
-| `↑/k` `↓/j` | select a row of authority |
-| `J` `K` `pgup` `pgdn` | scroll the link panel |
-| `tab` | switch panel, when they do not fit side by side |
-| `r` | the raw link: header, claims or Datalog, digests |
-| `space` | replay authority flowing down the chain |
-| `t` | time mode: a timeline of every link, and `←` `→` move the clock |
-| `[` `]` `shift+←` `shift+→` | move the clock in big steps |
-| `0` | back to the time the chain was opened at |
-| `x` | simulate revoking the selected link; again to undo (Biscuit and UCAN) |
-| `X` | clear every simulated revocation |
-| `a` | ask whether the chain would permit a request |
-| `n` `p` | next or previous scenario, in the demo tour |
-| `?` | help |
-| `q` `esc` | quit, back |
-
-Time mode shows what `check --at` would report. A simulated revocation is labelled as one and never reaches `check` or `ask`. `NO_COLOR`, `--ascii` (or `WHOSENT_ASCII=1`) and `--no-motion` are respected.
+`←` `→` select a link, `r` shows the raw link, `t` opens time mode, `x` simulates a revocation, `a` asks about one request, `?` lists the rest. [docs/keybindings.md](docs/keybindings.md) has the full table.
 
 ## Security
 
@@ -252,33 +210,7 @@ A new token format is an adapter under `internal/formats/<id>`; [docs/adapters.m
 
 ## Verifying releases
 
-Releases include Sigstore-signed checksums, a CycloneDX SBOM and SLSA build provenance.
-
-The repository moved from `kanywst/whosent` to `dyokto/whosent` after v0.6.1, so the signing identity depends on the release:
-
-| Releases | Repository for `-R` | Certificate identity |
-| --- | --- | --- |
-| after v0.6.1 | `dyokto/whosent` | `https://github.com/dyokto/whosent/.github/workflows/release.yml@refs/tags/<tag>` |
-| up to v0.6.1 | `kanywst/whosent` | `https://github.com/kanywst/whosent/.github/workflows/release.yml@refs/tags/<tag>` |
-
-```bash
-gh attestation verify whosent-<version>-<os>-<arch>.tar.gz -R dyokto/whosent
-```
-
-```bash
-TAG=v<version>
-gh release download "$TAG" -R dyokto/whosent -p '*-checksums.txt*'
-
-cosign verify-blob \
-  --bundle "whosent-${TAG#v}-checksums.txt.sigstore.json" \
-  --certificate-identity "https://github.com/dyokto/whosent/.github/workflows/release.yml@refs/tags/${TAG}" \
-  --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
-  "whosent-${TAG#v}-checksums.txt"
-
-sha256sum -c "whosent-${TAG#v}-checksums.txt" --ignore-missing
-```
-
-For v0.6.1 and earlier, use `-R kanywst/whosent` with `gh attestation verify` and `gh release download`, and `--certificate-identity "https://github.com/kanywst/whosent/.github/workflows/release.yml@refs/tags/${TAG}"` with `cosign verify-blob`.
+Releases include Sigstore-signed checksums, a CycloneDX SBOM and SLSA build provenance. [docs/verifying-releases.md](docs/verifying-releases.md) has the `cosign verify-blob` and `gh attestation verify` commands, and the signing identity for releases before and after the move to `dyokto`.
 
 ## License
 
