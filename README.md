@@ -32,6 +32,8 @@ scoop install kanywst/whosent
 
 ## Quick start
 
+The [quick start](docs/quickstart.md) goes from install to one broken and one valid exchange chain, checked from a script. Docs site: <https://dyokto.github.io/whosent/>.
+
 ```bash
 whosent demo                       # example chains in every format; n and p switch
 whosent demo --list
