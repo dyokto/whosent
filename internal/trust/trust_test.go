@@ -232,3 +232,48 @@ func TestReadFileReadsActors(t *testing.T) {
 		t.Errorf("an issuer and an actor under it: %+v %v", docs, err)
 	}
 }
+
+func TestReadFileRefusesTrailingData(t *testing.T) {
+	dir := t.TempDir()
+	tf := filepath.Join(dir, "trust.json")
+	// Two top-level objects. The decoder stops after the first, so before this
+	// was checked the second issuer was dropped and the file loaded clean.
+	write(t, tf, `{"issuers":{"https://a":{"jwks_file":"a.json"}}} {"issuers":{"https://b":{"jwks_file":"b.json"}}}`)
+	_, err := ReadFile(tf)
+	if err == nil {
+		t.Fatal("ReadFile accepted trailing data")
+	}
+	if !strings.Contains(err.Error(), "trailing data") {
+		t.Errorf("error %q does not name trailing data", err)
+	}
+}
+
+func TestReadFileRefusesARepeatedIssuer(t *testing.T) {
+	dir := t.TempDir()
+	tf := filepath.Join(dir, "trust.json")
+	// encoding/json keeps the last of two identical keys, so before this was
+	// checked the file loaded with the jwks_file entry silently dropped.
+	write(t, tf, `{"issuers":{"https://a":{"jwks_file":"a.json"},"https://a":{"jwks_url":"https://keys.example/a"}}}`)
+	_, err := ReadFile(tf)
+	if err == nil {
+		t.Fatal("ReadFile accepted a repeated issuer")
+	}
+	if !strings.Contains(err.Error(), "twice") {
+		t.Errorf("error %q does not say the issuer is named twice", err)
+	}
+}
+
+func TestReadFileAcceptsDistinctIssuersAndActors(t *testing.T) {
+	dir := t.TempDir()
+	tf := filepath.Join(dir, "trust.json")
+	// The duplicate check must not fire on a file that is merely large, and an
+	// actor sharing an issuer with an issuer entry is not a duplicate.
+	write(t, tf, `{"issuers":{"https://a":{"jwks_file":"a.json"},"https://b":{"jwks_file":"b.json"}},"actors":[{"iss":"https://a","sub":"alice","jwks_file":"alice.json"}]}`)
+	got, err := ReadFile(tf)
+	if err != nil {
+		t.Fatalf("ReadFile: %v", err)
+	}
+	if len(got) != 3 {
+		t.Errorf("got %d sources, want 3: %v", len(got), got)
+	}
+}
