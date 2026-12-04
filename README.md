@@ -8,7 +8,10 @@
 
 Who sent this agent? A TUI for delegation chains: JWT token exchange (RFC 8693 `act`), [Biscuit](https://www.biscuitsec.org), [UCAN](https://github.com/ucan-wg/spec) and macaroons. It shows the human at the root, how authority narrows hop by hop, and where the chain breaks.
 
-![whosent demo](demo.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="demo/demo-dark.gif">
+  <img alt="whosent opens a chain of three exchanged JWTs from alice to a research agent: link 2 breaks because the last token holds files:write, which the planner's token had dropped, and asking whether it may write files is DENIED; then a UCAN mail delegation with its middle link revoked in simulation, cutting off everything below it" src="demo/demo-light.gif" width="800">
+</picture>
 
 ## Install
 
