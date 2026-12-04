@@ -2,6 +2,8 @@
 # so it never hides cmd/whosent.
 /whosent
 /whosent-*
+# `go build -o bin/` for the docs quick start test.
+/bin/
 
 # Binaries for programs and plugins
 *.exe
