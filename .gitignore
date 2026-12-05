@@ -1,4 +1,4 @@
-# The binary `make build` and demo.tape leave in the repository root. Anchored,
+# The binary `make build` leaves in the repository root. Anchored,
 # so it never hides cmd/whosent.
 /whosent
 /whosent-*
@@ -31,7 +31,8 @@ dist/
 # expires on its own.
 /fixtures/
 
-# Demo recording artifacts other than demo.gif
+# Demo recording artifacts other than the README GIFs
+demo/.render-*.tape
 *.mp4
 *.webm
 

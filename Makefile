@@ -146,10 +146,11 @@ run: build-dev
 .PHONY: demo
 demo: run
 
-# Re-record demo.gif (requires vhs). The tape builds the binary itself.
+# Re-render demo/demo-dark.gif and demo/demo-light.gif for the README.
+# Needs vhs v0.12.1; see demo/render.sh.
 .PHONY: demo-gif
 demo-gif:
-	vhs demo.tape
+	demo/render.sh
 
 # Format code
 .PHONY: fmt
@@ -188,7 +189,7 @@ help:
 	@echo "  version       - Show version information"
 	@echo "  run           - Build and take the demo tour"
 	@echo "  demo          - Same as run"
-	@echo "  demo-gif      - Re-record demo.gif with vhs"
+	@echo "  demo-gif      - Re-render the README demo GIFs with vhs"
 	@echo "  completions   - Regenerate the shell completion scripts"
 	@echo "  fmt           - Format code"
 	@echo "  lint          - Lint code"

@@ -155,7 +155,10 @@ The same arguments without `check` open the interactive view. `←` and `→` se
 whosent tokens.json --trust trust.json --audience https://api.acme.example --at 2026-09-12T08:01:00Z
 ```
 
-![The whosent view on an example chain](../demo.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../demo/demo-dark.gif">
+  <img alt="The whosent view on an example chain" src="../demo/demo-light.gif" width="800">
+</picture>
 
 ## Verify a release
 
