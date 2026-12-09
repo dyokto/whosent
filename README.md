@@ -4,7 +4,6 @@
 
 [![Test](https://github.com/dyokto/whosent/actions/workflows/test.yml/badge.svg)](https://github.com/dyokto/whosent/actions/workflows/test.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Built with Bubble Tea](https://img.shields.io/badge/Built%20with-Bubble%20Tea-B7A0E8.svg)](https://github.com/charmbracelet/bubbletea)
 
 Who sent this agent? A TUI for delegation chains: JWT token exchange (RFC 8693 `act`), [Biscuit](https://www.biscuitsec.org), [UCAN](https://github.com/ucan-wg/spec) and macaroons. It shows the human at the root, how authority narrows hop by hop, and where the chain breaks.
 
