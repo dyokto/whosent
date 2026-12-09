@@ -4,6 +4,7 @@
 package trust
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -98,9 +99,22 @@ func ReadFile(path string) ([]Source, error) {
 		return nil, fmt.Errorf("reading trust file: %w", err)
 	}
 	var f File
-	dec := json.NewDecoder(strings.NewReader(string(data)))
+	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&f); err != nil {
+		return nil, fmt.Errorf("parsing trust file %s: %w", path, err)
+	}
+	// The decoder stops after the first value, so a second object in the file
+	// would be silently ignored: only the first would be loaded. The token
+	// decoders refuse trailing data for the same reason.
+	if _, err := dec.Token(); err != io.EOF {
+		return nil, fmt.Errorf("parsing trust file %s: trailing data after the top-level object", path)
+	}
+	// encoding/json keeps the last of two identical keys, so a repeated issuer
+	// would load one entry and drop the other without saying so. The map has
+	// already lost the duplicate by the time Decode returns, so the raw bytes
+	// are scanned instead.
+	if err := checkDuplicateIssuers(data); err != nil {
 		return nil, fmt.Errorf("parsing trust file %s: %w", path, err)
 	}
 	issuers := make([]string, 0, len(f.Issuers))
@@ -264,6 +278,71 @@ func checkRedirect(req *http.Request, via []*http.Request) error {
 	}
 	if req.URL.Scheme != "https" {
 		return fmt.Errorf("redirected to %s, which is not https; key sources must be https at every hop", req.URL.Redacted())
+	}
+	return nil
+}
+
+// checkDuplicateIssuers reports an issuer named twice in the trust file's
+// "issuers" object.
+//
+// encoding/json keeps the last of two identical keys, so decoding cannot see
+// the first entry and the file loads with one of the two silently dropped.
+// Scanning the tokens is the only way to notice, and a duplicate is a
+// configuration mistake rather than a choice, so it is refused the way a
+// repeated --jwks issuer already is.
+func checkDuplicateIssuers(data []byte) error {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	tok, err := dec.Token()
+	if err != nil {
+		return nil // Decode above already reported a malformed file.
+	}
+	if delim, ok := tok.(json.Delim); !ok || delim != '{' {
+		return nil // Not an object; Decode above accepted it, so leave it.
+	}
+	for dec.More() {
+		keyTok, err := dec.Token()
+		if err != nil {
+			return nil
+		}
+		key, _ := keyTok.(string)
+		var raw json.RawMessage
+		if err := dec.Decode(&raw); err != nil {
+			return nil
+		}
+		if key != "issuers" {
+			continue
+		}
+		return duplicateKeys(raw, "issuers")
+	}
+	return nil
+}
+
+// duplicateKeys reports a key that appears more than once in the JSON object
+// raw.
+func duplicateKeys(raw json.RawMessage, what string) error {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	tok, err := dec.Token()
+	if err != nil {
+		return nil
+	}
+	if delim, ok := tok.(json.Delim); !ok || delim != '{' {
+		return nil
+	}
+	seen := make(map[string]bool)
+	for dec.More() {
+		keyTok, err := dec.Token()
+		if err != nil {
+			return nil
+		}
+		key, _ := keyTok.(string)
+		if seen[key] {
+			return fmt.Errorf("%s names %q twice; give each one entry", what, key)
+		}
+		seen[key] = true
+		var skip json.RawMessage
+		if err := dec.Decode(&skip); err != nil {
+			return nil
+		}
 	}
 	return nil
 }
