@@ -43,6 +43,13 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    # The demo pins vhs v0.12.1 (ttyd and Chrome); vhs-action v3 refuses any
+    # vhs before v2, so its major bump breaks the render job until the demo
+    # moves to vhs v2 in the same change.
+    ignore:
+      - dependency-name: charmbracelet/vhs-action
+        update-types:
+          - version-update:semver-major
     groups:
       actions-minor-patch:
         update-types:
