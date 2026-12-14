@@ -16,7 +16,7 @@ brew install --cask kanywst/tap/whosent
 
 ### Go
 
-Needs Go 1.27.4 or later (the `go` line in `go.mod`). The latest release, v0.6.1, still declares the module path from before the repository moved, so `go install` needs that path and the version. Releases after v0.6.1 install from `github.com/dyokto/whosent/cmd/whosent@latest`, as the README shows. Installs to `$(go env GOPATH)/bin`.
+Needs Go 1.27.5 or later (the `go` line in `go.mod`). The latest release, v0.6.1, still declares the module path from before the repository moved, so `go install` needs that path and the version. Releases after v0.6.1 install from `github.com/dyokto/whosent/cmd/whosent@latest`, as the README shows. Installs to `$(go env GOPATH)/bin`.
 
 ```sh
 go install github.com/kanywst/whosent/cmd/whosent@v0.6.1
