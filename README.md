@@ -12,6 +12,9 @@ Who sent this agent? A TUI for delegation chains: JWT token exchange (RFC 8693 `
   <img alt="whosent opens a chain of three exchanged JWTs from alice to a research agent: link 2 breaks because the last token holds files:write, which the planner's token had dropped, and asking whether it may write files is DENIED; then a UCAN mail delegation with its middle link revoked in simulation, cutting off everything below it" src="demo/demo-light.gif" width="800">
 </picture>
 
+> [!IMPORTANT]
+> whosent is before 1.0: flags and the `--json` output may change between minor releases.
+
 ## Install
 
 ```bash
