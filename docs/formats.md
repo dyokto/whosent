@@ -54,6 +54,8 @@ A Biscuit token is a chain of signed blocks: the authority block, signed by the 
 
 Signatures (v0 and v1 payloads, Ed25519 and P-256, third-party blocks, open and sealed tokens) are verified by whosent's own code, and checks are evaluated by its own Datalog engine, ported from the Rust reference. Agreement rests on the specification's 38 sample tokens: every block prints byte for byte as the reference prints it, and every authorizer reaches the same policy, the same failed checks in the same order and the same facts. Where the samples do not reach (unusual regular expressions, Datalog that runs past the reference's default time limit), the two could differ.
 
+An ECDSA signature `(r, s)` has a twin `(r, n-s)` that verifies as well, so swapping it in would give the block a new revocation id. As the specification requires, B8 checks both forms against `--revoked-jtis`, and the raw view shows the other one.
+
 Without `--root-key`, the authority block is not checked and nothing below it is shown as verified. Without `--fact` or `--authorizer`, only expiry checks are evaluated, against the evaluation time.
 
 Making a token with the [biscuit CLI](https://github.com/eclipse-biscuit/biscuit-cli):

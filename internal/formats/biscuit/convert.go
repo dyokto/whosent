@@ -326,6 +326,11 @@ func (a *analysis) raw(br *blockResult) []chain.Section {
 	sig := chain.Section{Title: "SIGNED"}
 	sig.Lines = append(sig.Lines,
 		chain.Line{Kind: chain.LineKV, Key: "revocation id", Value: br.revokeID, Digest: br.index + 1},
+	)
+	if br.revokeAlt != "" {
+		sig.Lines = append(sig.Lines, chain.Line{Kind: chain.LineKV, Key: "other form", Value: br.revokeAlt})
+	}
+	sig.Lines = append(sig.Lines,
 		chain.Line{Kind: chain.LineKV, Key: "next key", Value: br.signed.NextKey.String()},
 		chain.Line{Kind: chain.LineKV, Key: "payload", Value: fmt.Sprintf("version %d", br.signed.Version)},
 	)

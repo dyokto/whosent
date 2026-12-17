@@ -91,9 +91,12 @@ type blockResult struct {
 	// checkSource are the block's checks, printed, with their outcome.
 	checkResults []checkOutcome
 	revokeID     string
-	revoked      bool
-	revokedSim   bool
-	expires      time.Time
+	// revokeAlt is the revocation id of the other form of an ECDSA
+	// signature, empty for Ed25519.
+	revokeAlt  string
+	revoked    bool
+	revokedSim bool
+	expires    time.Time
 }
 
 type checkOutcome struct {
@@ -158,6 +161,9 @@ func analyze(tok *Token, opts Options, at time.Time, simRevoked []string) *analy
 			br.checks[k] = chain.Check{Rule: r.ID, Status: chain.StatusPass}
 		}
 		br.revokeID = hexID(sb.Signature)
+		if alt := otherForm(sb.Signature); alt != nil {
+			br.revokeAlt = hexID(alt)
+		}
 		a.blocks = append(a.blocks, br)
 	}
 	a.decode()
@@ -548,6 +554,10 @@ func (a *analysis) revocation(sim map[string]bool) {
 			br.revoked = true
 			br.set(RuleRevocation, chain.StatusFail, "revoked")
 			br.find(RuleRevocation, chain.SeverityFail, "b8.revoked", fmt.Sprintf("block %d's revocation id is on the revocation list: an authorizer refuses the whole token", br.index))
+		case br.revokeAlt != "" && a.opts.Revoked[br.revokeAlt]:
+			br.revoked = true
+			br.set(RuleRevocation, chain.StatusFail, "revoked (other signature form)")
+			br.find(RuleRevocation, chain.SeverityFail, "b8.revoked", fmt.Sprintf("the other form of block %d's ECDSA signature is on the revocation list: the token carries (r, n-s) of a revoked signature, and an authorizer refuses the whole token", br.index))
 		default:
 			br.set(RuleRevocation, chain.StatusPass, "not on the revocation list")
 		}
