@@ -6,6 +6,7 @@ import (
 	"crypto/ed25519"
 	"crypto/elliptic"
 	"crypto/sha256"
+	"encoding/asn1"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -145,6 +146,33 @@ func validDER(sig []byte) bool {
 		rest = rest[2+n:]
 	}
 	return len(rest) == 0
+}
+
+// otherForm returns the other valid encoding of a P-256 ECDSA signature,
+// (r, n-s) for (r, s), or nil if sig is not one. Both verify, so a holder
+// can swap one for the other, and the swap changes the block's revocation
+// id: the specification lists both forms among a token's revocation ids, and
+// the reference's malleated_signature computes the same bytes.
+func otherForm(sig []byte) []byte {
+	if !validDER(sig) {
+		return nil
+	}
+	var v struct{ R, S *big.Int }
+	if rest, err := asn1.Unmarshal(sig, &v); err != nil || len(rest) != 0 {
+		return nil
+	}
+	n := elliptic.P256().Params().N
+	for _, x := range []*big.Int{v.R, v.S} {
+		if x.Sign() <= 0 || x.Cmp(n) >= 0 {
+			return nil
+		}
+	}
+	v.S = new(big.Int).Sub(n, v.S)
+	out, err := asn1.Marshal(v)
+	if err != nil {
+		return nil
+	}
+	return out
 }
 
 // Signer is a private key, for minting demo tokens.

@@ -85,7 +85,7 @@ One link per block. Signatures and the Datalog authorizer are whosent's own code
 | B5 | the proof: an open token's secret matches the last next key, or a sealed token's seal verifies |
 | B6 | the block's symbols and keys do not overlap earlier ones and every reference resolves |
 | B7 | the authorizer's facts and policies satisfy the token's checks; without `--fact` or `--authorizer`, only expiry checks |
-| B8 | no block's revocation id is on the `--revoked-jtis` list |
+| B8 | no block's revocation id is on the `--revoked-jtis` list, in either form for an ECDSA signature |
 
 ### UCAN
 
