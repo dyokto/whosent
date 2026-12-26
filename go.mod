@@ -1,3 +1,4 @@
+// Deprecated: whosent is archived and no longer maintained.
 module github.com/dyokto/whosent
 
 go 1.27.5

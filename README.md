@@ -2,6 +2,9 @@
 
 # whosent
 
+> [!NOTE]
+> whosent is archived and no longer maintained (2026-12-27). v0.7.1 is the last release. It will not follow later changes to Biscuit, UCAN or the token exchange drafts. `go install`, the Homebrew cask (deprecated) and the existing releases keep working.
+
 [![Test](https://github.com/dyokto/whosent/actions/workflows/test.yml/badge.svg)](https://github.com/dyokto/whosent/actions/workflows/test.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
